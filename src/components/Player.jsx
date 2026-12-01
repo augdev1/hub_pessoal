@@ -38,9 +38,14 @@ const Player = () => {
   const [isBuffering, setIsBuffering] = useState(false);
   const [volume, setVolume] = useState(0.3);
   const [progress, setProgress] = useState(0);
+  const [spectrum, setSpectrum] = useState([25, 45, 30, 20]);
   const audioRef = useRef(null);
   const isPlayingRef = useRef(false);
   const isFirstRender = useRef(true);
+  const audioCtxRef = useRef(null);
+  const analyserRef = useRef(null);
+  const sourceRef = useRef(null);
+  const rafRef = useRef(null);
 
   // Synchronize isPlaying with ref for stable callbacks
   useEffect(() => {
@@ -84,9 +89,76 @@ const Player = () => {
     }
   }, [currentTrackIndex]);
 
+  // Real-time Web Audio spectrum analyzer loop
+  useEffect(() => {
+    if (!isPlaying) {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      setSpectrum([22, 42, 28, 18]);
+      return;
+    }
+
+    const analyser = analyserRef.current;
+    const dataArray = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+
+    const updateSpectrum = () => {
+      if (analyser && dataArray) {
+        analyser.getByteFrequencyData(dataArray);
+        // Sample 4 frequency bands (bass -> highs) and normalize to 18%..100%
+        const bands = [
+          dataArray[1] || 0,
+          dataArray[4] || 0,
+          dataArray[8] || 0,
+          dataArray[14] || 0
+        ].map(val => Math.max(18, Math.min(100, Math.round((val / 255) * 100))));
+        setSpectrum(bands);
+      } else {
+        const t = performance.now() / 160;
+        setSpectrum([
+          Math.round(45 + Math.sin(t) * 35),
+          Math.round(55 + Math.cos(t * 1.3) * 35),
+          Math.round(50 + Math.sin(t * 1.7 + 1) * 35),
+          Math.round(40 + Math.cos(t * 1.1 + 2) * 30)
+        ]);
+      }
+      rafRef.current = requestAnimationFrame(updateSpectrum);
+    };
+
+    rafRef.current = requestAnimationFrame(updateSpectrum);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [isPlaying]);
+
+  const initAudioAnalyser = () => {
+    const audio = audioRef.current;
+    if (!audio || audioCtxRef.current) return;
+
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.78;
+      const source = ctx.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(ctx.destination);
+      audioCtxRef.current = ctx;
+      analyserRef.current = analyser;
+      sourceRef.current = source;
+    } catch (err) {
+      console.log('Web Audio analyser fallback active:', err);
+    }
+  };
+
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
+
+    initAudioAnalyser();
+    if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+      audioCtxRef.current.resume().catch(() => {});
+    }
 
     if (isPlaying) {
       audio.pause();
@@ -148,43 +220,37 @@ const Player = () => {
       />
 
       {/* Floating Pill-Shaped Liquid Glass Player */}
-      <div className="w-full max-w-[340px] sm:max-w-[380px] liquid-glass rounded-[20px] px-3 py-2.5 flex items-center gap-3 transition-all duration-300 relative overflow-hidden">
+      <div className="w-full max-w-[360px] sm:max-w-[400px] liquid-glass rounded-[22px] px-3 py-2.5 flex items-center gap-3 transition-all duration-300 relative overflow-hidden">
         {/* Subtle top specular reflection */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
 
-        {/* Left: Frosted Cover Tile */}
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-white/25 via-zinc-500/20 to-zinc-900/60 border border-white/15 shadow-inner flex items-center justify-center flex-shrink-0">
-          <div className="flex items-end gap-[2px] h-3.5">
-            <span
-              className={`w-[2px] rounded-full bg-white/80 transition-all duration-300 ${
-                isPlaying ? 'h-3.5 animate-pulse' : 'h-1.5 opacity-60'
-              }`}
-            />
-            <span
-              className={`w-[2px] rounded-full bg-white/90 transition-all duration-300 ${
-                isPlaying ? 'h-2 animate-pulse' : 'h-2.5 opacity-60'
-              }`}
-            />
-            <span
-              className={`w-[2px] rounded-full bg-white/80 transition-all duration-300 ${
-                isPlaying ? 'h-3 animate-pulse' : 'h-1.5 opacity-60'
-              }`}
-            />
+        {/* Left: Frosted Cover Tile with Dynamic Audio Spectrum */}
+        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-white/25 via-zinc-500/20 to-zinc-900/60 border border-white/15 shadow-inner flex items-center justify-center flex-shrink-0">
+          <div className="flex items-end gap-[2.5px] h-4">
+            {spectrum.map((heightPct, idx) => (
+              <span
+                key={idx}
+                className={`w-[2.5px] rounded-full transition-[height,opacity] duration-75 ${
+                  isPlaying ? 'bg-white/95 opacity-100' : 'bg-white/60 opacity-60'
+                }`}
+                style={{ height: `${heightPct}%` }}
+              />
+            ))}
           </div>
         </div>
 
-        {/* Center: Track Info & Sleek Progress Bar */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-white text-xs sm:text-[13px] font-medium truncate">
+        {/* Center: Track Info & Sleek Progress Bar (aligned to cover height) */}
+        <div className="flex-1 min-w-0 flex flex-col justify-center">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-white text-xs sm:text-[13px] font-semibold tracking-tight leading-tight truncate">
               {currentTrack.title.replace(' PROD BY AUG', '')}
             </p>
-            <span className="text-[10px] text-zinc-500 font-mono flex-shrink-0">
+            <span className="text-[11px] text-zinc-500 font-mono tabular-nums leading-none flex-shrink-0">
               {currentTrackIndex + 1}/{TRACKS.length}
             </span>
           </div>
-          <p className="text-zinc-400 text-[11px] truncate">
-            {isBuffering ? 'Carregando...' : 'Ambient Mix · aug'}
+          <p className="text-zinc-400 text-[11px] leading-tight mt-0.5 truncate">
+            {isBuffering ? 'Carregando...' : 'augrocky'}
           </p>
           {/* Thin Progress Line */}
           <div className="mt-1.5 h-[2px] w-full bg-white/10 rounded-full overflow-hidden">
@@ -196,7 +262,7 @@ const Player = () => {
         </div>
 
         {/* Right: Minimalist Controls */}
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-0.5 flex-shrink-0 pr-0.5">
           <button
             onClick={togglePlay}
             className="w-8 h-8 rounded-full hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all text-white/90 hover:text-white cursor-pointer touch-manipulation"

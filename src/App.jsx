@@ -5,7 +5,8 @@ import {
   SiInstagram,
   SiX,
   SiCounterstrike,
-  SiSoundcloud
+  SiSoundcloud,
+  SiSpotify
 } from 'react-icons/si';
 import { ChevronRight, Eye, EyeOff } from 'lucide-react';
 import Cursor from './components/Cursor';
@@ -49,6 +50,12 @@ function App() {
       handle: '@augustorockyy',
       url: 'https://soundcloud.com/augustorockyy',
       icon: <SiSoundcloud className="w-[18px] h-[18px] text-white/90 group-hover:text-white transition-colors" />
+    },
+    {
+      label: 'Spotify',
+      handle: 'augrocky',
+      url: 'https://open.spotify.com/user/31geegozwf2tqz5s2qvxix2x5bp4',
+      icon: <SiSpotify className="w-[18px] h-[18px] text-white/90 group-hover:text-white transition-colors" />
     }
   ];
 

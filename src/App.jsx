@@ -118,7 +118,10 @@ function App() {
   };
 
   const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   const cardVariants = {
@@ -194,10 +197,9 @@ function App() {
       {/* Scrollable story */}
       <motion.main
         animate={{
-          opacity: isCardVisible ? 1 : 0,
-          filter: isCardVisible ? 'blur(0px)' : 'blur(6px)'
+          opacity: isCardVisible ? 1 : 0
         }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         style={{ pointerEvents: isCardVisible ? 'auto' : 'none' }}
         className="relative z-10"
       >
@@ -205,7 +207,7 @@ function App() {
         <section
           id="intro"
           ref={heroRef}
-          className="relative h-[100svh] flex flex-col items-center justify-center px-6 text-center"
+          className="relative min-h-screen h-[100svh] flex flex-col items-center justify-center px-6 text-center"
         >
           <motion.div
             style={reduce ? undefined : { y: heroY, opacity: heroOpacity, scale: heroScale }}
@@ -262,8 +264,8 @@ function App() {
         </section>
 
         {/* ---------- 02 · STORY (sticky word reveal) ---------- */}
-        <section id="story" ref={storyRef} className="relative h-[230svh] sm:h-[260svh]">
-          <div className="sticky top-0 h-[100svh] flex items-center justify-center px-6">
+        <section id="story" ref={storyRef} className="relative min-h-[230vh] h-[230svh] sm:min-h-[260vh] sm:h-[260svh]">
+          <div className="sticky top-0 min-h-screen h-[100svh] flex items-center justify-center px-6">
             <div className="w-full max-w-5xl">
               <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.35em] text-zinc-500 mb-5 sm:mb-8">
                 01 — O que me move

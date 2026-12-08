@@ -63,24 +63,82 @@ const LINKS = [
   }
 ];
 
-const STORY_WORDS = ['Música', 'Tecnologia', 'IA', 'CS'];
+const STORY_ITEMS = [
+  { num: '01', word: 'Música', detail: 'Beats, produção & atmosfera' },
+  { num: '02', word: 'Tecnologia', detail: 'Código, interfaces & sistemas' },
+  { num: '03', word: 'IA', detail: 'Automação, agentes & futuro' },
+  { num: '04', word: 'CS', detail: 'Precisão, reflexo & competitivo' }
+];
 
-/* ---------- Story word: lights up as its scroll segment is reached ---------- */
-function StoryWord({ word, index, total, progress, reduce }) {
-  const start = index / total;
-  const end = (index + 1) / total;
-  const opacity = useTransform(progress, [start - 0.08, start + 0.04, end], [0.12, 1, 1]);
-  const y = useTransform(progress, [start - 0.08, start + 0.04], [24, 0]);
-  const blur = useTransform(progress, [start - 0.08, start + 0.04], [8, 0]);
-  const filter = useTransform(blur, (b) => `blur(${b}px)`);
+/* ---------- Story row: structured & fluid GPU-accelerated scroll reveal ---------- */
+function StoryRow({ item, index, total, progress, reduce }) {
+  const step = 1 / total;
+  const start = index * step;
+  const enterEnd = start + step * 0.55;
+  const peakEnd = start + step * 0.95;
+
+  const opacity = useTransform(
+    progress,
+    [Math.max(0, start - 0.12), start + 0.02, enterEnd, peakEnd, 1],
+    index === 0 ? [0.9, 1, 1, 0.85, 0.72] : [0.14, 0.35, 1, 0.9, 0.75]
+  );
+  const x = useTransform(
+    progress,
+    [Math.max(0, start - 0.1), enterEnd],
+    index === 0 ? [0, 0] : [28, 0]
+  );
+  const y = useTransform(
+    progress,
+    [Math.max(0, start - 0.1), enterEnd],
+    index === 0 ? [0, 0] : [18, 0]
+  );
+  const detailOpacity = useTransform(
+    progress,
+    [Math.max(0, start - 0.02), enterEnd],
+    index === 0 ? [0.65, 1] : [0, 1]
+  );
+  const detailX = useTransform(
+    progress,
+    [Math.max(0, start - 0.02), enterEnd],
+    index === 0 ? [0, 0] : [16, 0]
+  );
+  const lineScaleX = useTransform(
+    progress,
+    [Math.max(0, start - 0.04), enterEnd],
+    index === 0 ? [0.25, 1] : [0, 1]
+  );
 
   return (
-    <motion.span
-      style={reduce ? undefined : { opacity, y, filter }}
-      className="block font-bold tracking-tight leading-[0.95] text-[clamp(2.75rem,12vw,8rem)] bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-transparent"
+    <motion.div
+      style={reduce ? undefined : { opacity, x, y }}
+      className="relative py-2.5 sm:py-3.5 will-change-transform"
     >
-      {word}
-    </motion.span>
+      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6">
+        <div className="flex items-baseline gap-3 sm:gap-5 min-w-0">
+          <span className="font-mono text-[11px] sm:text-xs tracking-[0.25em] text-zinc-500 flex-shrink-0">
+            {item.num}
+          </span>
+          <span className="block font-bold tracking-tight leading-[1.15] pb-1 sm:pb-1.5 text-[clamp(2.4rem,9.5vw,5.75rem)] bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+            {item.word}
+          </span>
+        </div>
+
+        <motion.span
+          style={reduce ? undefined : { opacity: detailOpacity, x: detailX }}
+          className="pl-7 sm:pl-0 font-mono text-[11px] sm:text-xs tracking-wider text-zinc-400 sm:text-right flex-shrink-0"
+        >
+          {item.detail}
+        </motion.span>
+      </div>
+
+      {/* Animated hairline progress divider */}
+      <div className="mt-2 sm:mt-2.5 h-px w-full bg-white/[0.07] overflow-hidden">
+        <motion.div
+          style={reduce ? undefined : { scaleX: lineScaleX }}
+          className="h-full origin-left bg-gradient-to-r from-white/70 via-white/30 to-transparent"
+        />
+      </div>
+    </motion.div>
   );
 }
 
@@ -90,26 +148,28 @@ function App() {
 
   /* Global page progress (top bar + background parallax) */
   const { scrollYProgress } = useScroll();
-  const progressBar = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
-  const bgDim = useTransform(scrollYProgress, [0, 0.45, 1], [0.25, 0.55, 0.65]);
+  const progressBar = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.25 });
+  const bgScale = useTransform(progressBar, [0, 1], [1.1, 1]);
+  const bgDim = useTransform(progressBar, [0, 0.45, 1], [0.25, 0.55, 0.65]);
 
-  /* Hero: fades, lifts and shrinks as you scroll away */
+  /* Hero: fades, lifts and shrinks smoothly as you scroll away */
   const heroRef = useRef(null);
-  const { scrollYProgress: heroProg } = useScroll({
+  const { scrollYProgress: rawHeroProg } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start']
   });
-  const heroY = useTransform(heroProg, [0, 1], [0, -140]);
-  const heroOpacity = useTransform(heroProg, [0, 0.75], [1, 0]);
-  const heroScale = useTransform(heroProg, [0, 1], [1, 0.9]);
+  const heroProg = useSpring(rawHeroProg, { stiffness: 110, damping: 26, mass: 0.25 });
+  const heroY = useTransform(heroProg, [0, 1], [0, -120]);
+  const heroOpacity = useTransform(heroProg, [0, 0.78], [1, 0]);
+  const heroScale = useTransform(heroProg, [0, 1], [1, 0.92]);
 
-  /* Story: sticky section, words revealed one by one */
+  /* Story: sticky section with silky spring-smoothed scroll progress */
   const storyRef = useRef(null);
-  const { scrollYProgress: storyProg } = useScroll({
+  const { scrollYProgress: rawStoryProg } = useScroll({
     target: storyRef,
     offset: ['start start', 'end end']
   });
+  const storyProg = useSpring(rawStoryProg, { stiffness: 95, damping: 24, mass: 0.25 });
 
   const handleRowMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -238,7 +298,7 @@ function App() {
               initial={{ opacity: 0, y: 30, filter: 'blur(12px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="font-bold tracking-tight leading-[0.9] text-[clamp(3rem,13vw,8.5rem)] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent"
+              className="font-bold tracking-tight leading-[1.02] pb-2 text-[clamp(3rem,13vw,8.5rem)] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent"
             >
               Augusto
               <br />
@@ -263,20 +323,30 @@ function App() {
           </motion.button>
         </section>
 
-        {/* ---------- 02 · STORY (sticky word reveal) ---------- */}
-        <section id="story" ref={storyRef} className="relative min-h-[230vh] h-[230svh] sm:min-h-[260vh] sm:h-[260svh]">
-          <div className="sticky top-0 min-h-screen h-[100svh] flex items-center justify-center px-6">
-            <div className="w-full max-w-5xl">
-              <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.35em] text-zinc-500 mb-5 sm:mb-8">
-                01 — O que me move
-              </p>
-              <div className="space-y-1 sm:space-y-2">
-                {STORY_WORDS.map((word, i) => (
-                  <StoryWord
-                    key={word}
-                    word={word}
+        {/* ---------- 02 · STORY (sticky structured reveal) ---------- */}
+        <section id="story" ref={storyRef} className="relative min-h-[240vh] h-[240svh] sm:min-h-[270vh] sm:h-[270svh]">
+          <div className="sticky top-0 min-h-screen h-[100svh] flex items-center justify-center px-5 sm:px-8">
+            <div className="w-full max-w-4xl">
+              {/* Section Header + Mini Scroll Progress */}
+              <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
+                <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.35em] text-zinc-400">
+                  01 — O que me move
+                </p>
+                <div className="w-24 sm:w-32 h-[2px] bg-white/10 rounded-full overflow-hidden">
+                  <motion.div
+                    style={reduce ? undefined : { scaleX: storyProg }}
+                    className="h-full origin-left bg-white/80 rounded-full"
+                  />
+                </div>
+              </div>
+
+              <div className="divide-y-0">
+                {STORY_ITEMS.map((item, i) => (
+                  <StoryRow
+                    key={item.word}
+                    item={item}
                     index={i}
-                    total={STORY_WORDS.length}
+                    total={STORY_ITEMS.length}
                     progress={storyProg}
                     reduce={reduce}
                   />

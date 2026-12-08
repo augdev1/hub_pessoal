@@ -220,7 +220,7 @@ const Player = () => {
       />
 
       {/* Floating Pill-Shaped Liquid Glass Player */}
-      <div className="w-full max-w-[360px] sm:max-w-[400px] liquid-glass rounded-[22px] px-3 py-2.5 flex items-center gap-3 transition-all duration-300 relative overflow-hidden">
+      <div className="w-full liquid-glass rounded-[22px] px-3.5 py-3 flex items-center gap-3.5 transition-all duration-300 relative overflow-hidden">
         {/* Subtle top specular reflection */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
 

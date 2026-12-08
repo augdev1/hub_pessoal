@@ -70,7 +70,7 @@ const STORY_ITEMS = [
   { num: '04', word: 'CS', detail: 'Precisão, reflexo & competitivo' }
 ];
 
-/* ---------- Story row: structured & fluid GPU-accelerated scroll reveal ---------- */
+/* ---------- Story row: pixel-aligned grid & fluid GPU scroll reveal ---------- */
 function StoryRow({ item, index, total, progress, reduce }) {
   const step = 1 / total;
   const start = index * step;
@@ -80,11 +80,6 @@ function StoryRow({ item, index, total, progress, reduce }) {
     progress,
     [Math.max(0, start - 0.14), start, enterEnd],
     index === 0 ? [0.95, 1, 1] : [0.22, 0.55, 1]
-  );
-  const x = useTransform(
-    progress,
-    [Math.max(0, start - 0.1), enterEnd],
-    index === 0 ? [0, 0] : [14, 0]
   );
   const y = useTransform(
     progress,
@@ -96,11 +91,6 @@ function StoryRow({ item, index, total, progress, reduce }) {
     [Math.max(0, start - 0.08), enterEnd],
     index === 0 ? [0.85, 1] : [0.2, 1]
   );
-  const detailY = useTransform(
-    progress,
-    [Math.max(0, start - 0.08), enterEnd],
-    index === 0 ? [0, 0] : [8, 0]
-  );
   const lineScaleX = useTransform(
     progress,
     [Math.max(0, start - 0.06), enterEnd],
@@ -109,29 +99,32 @@ function StoryRow({ item, index, total, progress, reduce }) {
 
   return (
     <motion.div
-      style={reduce ? undefined : { opacity, x, y }}
-      className="relative py-2.5 sm:py-3.5 md:py-4 will-change-transform"
+      style={reduce ? undefined : { opacity, y }}
+      className="relative py-3 sm:py-4 md:py-5 will-change-transform"
     >
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-6">
-        <div className="flex items-baseline gap-2.5 sm:gap-4 min-w-0">
-          <span className="font-mono text-[10px] sm:text-xs tracking-[0.22em] text-zinc-400 flex-shrink-0">
-            {item.num}
-          </span>
-          <span className="block font-bold tracking-tight leading-[1.15] pb-0.5 sm:pb-1 text-[clamp(1.85rem,6.2vw,4.5rem)] bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+      <div className="grid grid-cols-[2.25rem_1fr] sm:grid-cols-[3rem_1fr] items-start md:items-center gap-x-2 sm:gap-x-3">
+        {/* Col 1: Fixed-width index aligned with title center */}
+        <span className="font-mono text-[11px] sm:text-xs tracking-[0.22em] text-zinc-400 tabular-nums pt-2.5 sm:pt-3 md:pt-0">
+          {item.num}
+        </span>
+
+        {/* Col 2: Word + Detail Pill sharing exact left rail on mobile & centered axis on desktop */}
+        <div className="min-w-0 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-6">
+          <span className="block font-bold tracking-tight leading-[1.12] pb-0.5 text-[clamp(1.9rem,6vw,4.25rem)] bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
             {item.word}
           </span>
-        </div>
 
-        <motion.span
-          style={reduce ? undefined : { opacity: detailOpacity, y: detailY }}
-          className="ml-6 md:ml-0 self-start md:self-auto inline-flex items-center px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md font-mono text-[11px] sm:text-xs md:text-[13px] tracking-wide text-zinc-200 max-w-full"
-        >
-          {item.detail}
-        </motion.span>
+          <motion.span
+            style={reduce ? undefined : { opacity: detailOpacity }}
+            className="self-start md:self-auto inline-flex items-center px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md font-mono text-[11px] sm:text-xs md:text-[13px] tracking-wide text-zinc-200 max-w-full"
+          >
+            {item.detail}
+          </motion.span>
+        </div>
       </div>
 
-      {/* Animated hairline progress divider */}
-      <div className="mt-2.5 sm:mt-3 h-px w-full bg-white/[0.08] overflow-hidden">
+      {/* Animated hairline progress divider aligned to full container width */}
+      <div className="mt-3 sm:mt-3.5 h-px w-full bg-white/[0.08] overflow-hidden">
         <motion.div
           style={reduce ? undefined : { scaleX: lineScaleX }}
           className="h-full origin-left bg-gradient-to-r from-white/75 via-white/35 to-transparent"

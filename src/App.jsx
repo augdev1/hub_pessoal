@@ -113,12 +113,12 @@ function StoryCard({ item, index, onMouseMove, reduce }) {
         <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center text-white/85 group-hover:text-white group-hover:border-white/25 transition-colors">
           <Icon className="w-4 h-4" />
         </span>
-        <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-zinc-500 tabular-nums">
+        <span className="font-label text-[10px] sm:text-[11px] tracking-[0.2em] text-zinc-500 tabular-nums">
           {item.num}
         </span>
       </div>
 
-      <h3 className="relative z-10 font-bold tracking-tight leading-[1.15] pb-0.5 text-lg sm:text-2xl bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+      <h3 className="relative z-10 font-display font-bold tracking-tight leading-[1.2] pb-0.5 text-[15px] sm:text-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
         {item.word}
       </h3>
       <p className="relative z-10 mt-1 text-xs sm:text-[13px] leading-relaxed text-zinc-400 group-hover:text-zinc-300 transition-colors">
@@ -276,7 +276,7 @@ function App() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.35em] text-zinc-400 mb-3 sm:mb-4"
+              className="font-label text-[11px] sm:text-xs uppercase tracking-[0.3em] text-zinc-400 mb-4 sm:mb-5"
             >
               augrocky · 2026
             </motion.p>
@@ -285,7 +285,7 @@ function App() {
               initial={{ opacity: 0, y: 30, filter: 'blur(12px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="font-bold tracking-tight leading-[1.02] pb-2 text-[clamp(2.6rem,11.5vw,8rem)] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent"
+              className="font-display font-bold tracking-tight leading-[1.08] pb-2 text-[clamp(2.15rem,9.2vw,6.2rem)] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent"
             >
               Augusto
               <br />
@@ -322,7 +322,7 @@ function App() {
           >
             {/* Section Header + Scroll Progress */}
             <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
-              <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] sm:tracking-[0.35em] text-zinc-400">
+              <p className="font-label text-[11px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.28em] text-zinc-400">
                 01 — O que me move
               </p>
               <div className="w-20 sm:w-28 h-[2px] bg-white/15 rounded-full overflow-hidden flex-shrink-0">
@@ -358,7 +358,7 @@ function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.6 }}
-            className="w-full max-w-[540px] font-mono text-[11px] sm:text-xs uppercase tracking-[0.35em] text-zinc-500 mb-5 sm:mb-6"
+            className="w-full max-w-[540px] font-label text-[11px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.28em] text-zinc-500 mb-5 sm:mb-6"
           >
             02 — Conecte-se
           </motion.p>
@@ -384,7 +384,7 @@ function App() {
                   <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-[3px] ring-[#121318]" />
                 </div>
                 <div className="min-w-0 flex-1 text-left">
-                  <h2 className="font-bold tracking-tight leading-tight text-white truncate text-[clamp(1.4rem,5vw,1.85rem)]">
+                  <h2 className="font-display font-bold tracking-tight leading-tight text-white truncate text-[clamp(1.1rem,4.2vw,1.5rem)]">
                     Augusto Sousa
                   </h2>
                   <p className="text-[clamp(0.75rem,2.6vw,0.875rem)] text-zinc-300/80 mt-1 truncate">

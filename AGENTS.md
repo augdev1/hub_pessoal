@@ -1,5 +1,15 @@
 # Regras do Projeto (`hub_pessoal`)
 
+## Comparativo Obrigatório em Mudanças
+
+Sempre que o usuário solicitar ou explorar mudanças (visuais, de tipografia, layout, componentes, animações ou arquitetura):
+
+1. **Apresente um comparativo antes de alterar o código**:
+   - Compare o estado atual com 2 a 4 alternativas claras (tabela comparativa, amostra visual/mockup ou preview comparativo quando aplicável).
+   - Destaque diferenças práticas (estilo, legibilidade, impacto no desktop/mobile e complexidade) para facilitar a escolha.
+2. **Aguarde a decisão quando houver opções abertas**:
+   - Só aplique a alteração no código depois que o usuário escolher a opção desejada (a menos que ele peça explicitamente para aplicar direto).
+
 ## Fluxo de Pré-Deploy e Publicação na Vercel
 
 Sempre que finalizar alterações neste repositório:

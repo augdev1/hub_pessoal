@@ -14,7 +14,17 @@ import {
   SiSoundcloud,
   SiSpotify
 } from 'react-icons/si';
-import { ChevronRight, ChevronDown, ArrowUp, Eye, EyeOff } from 'lucide-react';
+import {
+  ChevronRight,
+  ChevronDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  Music,
+  Cpu,
+  Sparkles,
+  Crosshair
+} from 'lucide-react';
 import Cursor from './components/Cursor';
 import Player from './components/Player';
 
@@ -64,72 +74,56 @@ const LINKS = [
 ];
 
 const STORY_ITEMS = [
-  { num: '01', word: 'Música', detail: 'Beats, produção & atmosfera' },
-  { num: '02', word: 'Tecnologia', detail: 'Código, interfaces & sistemas' },
-  { num: '03', word: 'IA', detail: 'Automação, agentes & futuro' },
-  { num: '04', word: 'CS', detail: 'Precisão, reflexo & competitivo' }
+  { num: '01', word: 'Música', detail: 'Beats, produção & atmosfera', Icon: Music },
+  { num: '02', word: 'Tecnologia', detail: 'Código, interfaces & sistemas', Icon: Cpu },
+  { num: '03', word: 'IA', detail: 'Automação, agentes & futuro', Icon: Sparkles },
+  { num: '04', word: 'CS', detail: 'Precisão, reflexo & competitivo', Icon: Crosshair }
 ];
 
-/* ---------- Story row: pixel-aligned grid & fluid GPU scroll reveal ---------- */
-function StoryRow({ item, index, total, progress, reduce }) {
-  const step = 1 / total;
-  const start = index * step;
-  const enterEnd = Math.min(1, start + step * 0.55);
-
-  const opacity = useTransform(
-    progress,
-    [Math.max(0, start - 0.14), start, enterEnd],
-    index === 0 ? [0.95, 1, 1] : [0.22, 0.55, 1]
-  );
-  const y = useTransform(
-    progress,
-    [Math.max(0, start - 0.1), enterEnd],
-    index === 0 ? [0, 0] : [14, 0]
-  );
-  const detailOpacity = useTransform(
-    progress,
-    [Math.max(0, start - 0.08), enterEnd],
-    index === 0 ? [0.85, 1] : [0.2, 1]
-  );
-  const lineScaleX = useTransform(
-    progress,
-    [Math.max(0, start - 0.06), enterEnd],
-    index === 0 ? [0.35, 1] : [0, 1]
-  );
-
+/* ---------- Story Bento Card: compact, cohesive & scroll-driven ---------- */
+function StoryCard({ item, index, onMouseMove, reduce }) {
+  const { Icon } = item;
   return (
     <motion.div
-      style={reduce ? undefined : { opacity, y }}
-      className="relative py-3 sm:py-4 md:py-5 will-change-transform"
+      initial={reduce ? false : { opacity: 0, y: 24, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: false, amount: 0.2 }}
+      transition={{
+        duration: 0.55,
+        delay: index * 0.07,
+        ease: [0.16, 1, 0.3, 1]
+      }}
+      whileHover={reduce ? undefined : { y: -3 }}
+      onMouseMove={onMouseMove}
+      className="liquid-glass rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 relative overflow-hidden group transition-colors duration-300"
     >
-      <div className="grid grid-cols-[2.25rem_1fr] sm:grid-cols-[3rem_1fr] items-start md:items-center gap-x-2 sm:gap-x-3">
-        {/* Col 1: Fixed-width index aligned with title center */}
-        <span className="font-mono text-[11px] sm:text-xs tracking-[0.22em] text-zinc-400 tabular-nums pt-2.5 sm:pt-3 md:pt-0">
+      {/* Top specular highlight */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+      {/* Mouse spotlight */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{
+          background:
+            'radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255,255,255,0.12), transparent 70%)'
+        }}
+      />
+
+      <div className="relative z-10 flex items-center justify-between mb-3 sm:mb-4">
+        <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center text-white/85 group-hover:text-white group-hover:border-white/25 transition-colors">
+          <Icon className="w-4 h-4" />
+        </span>
+        <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-zinc-500 tabular-nums">
           {item.num}
         </span>
-
-        {/* Col 2: Word + Detail Pill sharing exact left rail on mobile & centered axis on desktop */}
-        <div className="min-w-0 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-6">
-          <span className="block font-bold tracking-tight leading-[1.12] pb-0.5 text-[clamp(1.9rem,6vw,4.25rem)] bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
-            {item.word}
-          </span>
-
-          <motion.span
-            style={reduce ? undefined : { opacity: detailOpacity }}
-            className="self-start md:self-auto inline-flex items-center px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md font-mono text-[11px] sm:text-xs md:text-[13px] tracking-wide text-zinc-200 max-w-full"
-          >
-            {item.detail}
-          </motion.span>
-        </div>
       </div>
 
-      {/* Animated hairline progress divider aligned to full container width */}
-      <div className="mt-3 sm:mt-3.5 h-px w-full bg-white/[0.08] overflow-hidden">
-        <motion.div
-          style={reduce ? undefined : { scaleX: lineScaleX }}
-          className="h-full origin-left bg-gradient-to-r from-white/75 via-white/35 to-transparent"
-        />
-      </div>
+      <h3 className="relative z-10 font-bold tracking-tight leading-[1.15] pb-0.5 text-lg sm:text-2xl bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+        {item.word}
+      </h3>
+      <p className="relative z-10 mt-1 text-xs sm:text-[13px] leading-relaxed text-zinc-400 group-hover:text-zinc-300 transition-colors">
+        {item.detail}
+      </p>
     </motion.div>
   );
 }
@@ -155,13 +149,14 @@ function App() {
   const heroOpacity = useTransform(heroProg, [0, 0.78], [1, 0]);
   const heroScale = useTransform(heroProg, [0, 1], [1, 0.92]);
 
-  /* Story: sticky section with silky spring-smoothed scroll progress */
+  /* Story: subtle scroll-linked parallax as section passes through viewport */
   const storyRef = useRef(null);
   const { scrollYProgress: rawStoryProg } = useScroll({
     target: storyRef,
-    offset: ['start start', 'end end']
+    offset: ['start end', 'end start']
   });
-  const storyProg = useSpring(rawStoryProg, { stiffness: 95, damping: 24, mass: 0.25 });
+  const storyProg = useSpring(rawStoryProg, { stiffness: 100, damping: 26, mass: 0.25 });
+  const storyY = useTransform(storyProg, [0, 1], [24, -24]);
 
   const handleRowMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -315,43 +310,48 @@ function App() {
           </motion.button>
         </section>
 
-        {/* ---------- 02 · STORY (sticky structured reveal) ---------- */}
-        <section id="story" ref={storyRef} className="relative min-h-[210vh] h-[210svh] sm:min-h-[250vh] sm:h-[250svh]">
-          <div className="sticky top-0 min-h-screen min-h-[100svh] flex items-center justify-center px-4 sm:px-8 py-14 sm:py-12">
-            <div className="w-full max-w-4xl">
-              {/* Section Header + Mini Scroll Progress */}
-              <div className="flex items-center justify-between gap-4 mb-5 sm:mb-8">
-                <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] sm:tracking-[0.35em] text-zinc-300">
-                  01 — O que me move
-                </p>
-                <div className="w-20 sm:w-32 h-[2px] bg-white/15 rounded-full overflow-hidden flex-shrink-0">
-                  <motion.div
-                    style={reduce ? undefined : { scaleX: storyProg }}
-                    className="h-full origin-left bg-white/85 rounded-full"
-                  />
-                </div>
-              </div>
-
-              <div>
-                {STORY_ITEMS.map((item, i) => (
-                  <StoryRow
-                    key={item.word}
-                    item={item}
-                    index={i}
-                    total={STORY_ITEMS.length}
-                    progress={storyProg}
-                    reduce={reduce}
-                  />
-                ))}
+        {/* ---------- 02 · STORY (compact 2x2 Bento scrollytelling) ---------- */}
+        <section
+          id="story"
+          ref={storyRef}
+          className="relative flex flex-col items-center justify-center px-3.5 sm:px-6 py-14 sm:py-20"
+        >
+          <motion.div
+            style={reduce ? undefined : { y: storyY }}
+            className="w-full max-w-[540px]"
+          >
+            {/* Section Header + Scroll Progress */}
+            <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
+              <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] sm:tracking-[0.35em] text-zinc-400">
+                01 — O que me move
+              </p>
+              <div className="w-20 sm:w-28 h-[2px] bg-white/15 rounded-full overflow-hidden flex-shrink-0">
+                <motion.div
+                  style={reduce ? undefined : { scaleX: storyProg }}
+                  className="h-full origin-left bg-white/85 rounded-full"
+                />
               </div>
             </div>
-          </div>
+
+            {/* Compact 2x2 Liquid Glass Bento Grid */}
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+              {STORY_ITEMS.map((item, i) => (
+                <StoryCard
+                  key={item.word}
+                  item={item}
+                  index={i}
+                  onMouseMove={handleRowMouseMove}
+                  reduce={reduce}
+                />
+              ))}
+            </div>
+          </motion.div>
         </section>
 
         {/* ---------- 03 · CONNECT (card + player) ---------- */}
         <section
           id="connect"
-          className="relative min-h-screen min-h-[100svh] flex flex-col items-center justify-center px-3.5 sm:px-6 py-16 sm:py-24"
+          className="relative flex flex-col items-center justify-center px-3.5 sm:px-6 pt-8 pb-16 sm:pt-12 sm:pb-24"
         >
           <motion.p
             initial={{ opacity: 0, y: 16 }}

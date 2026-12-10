@@ -131,6 +131,7 @@ function StoryCard({ item, index, onMouseMove, reduce }) {
 function App() {
   const [isCardVisible, setIsCardVisible] = useState(true);
   const reduce = useReducedMotion();
+  const currentYear = new Date().getFullYear();
 
   /* Global page progress (top bar + background parallax) */
   const { scrollYProgress } = useScroll();
@@ -278,7 +279,7 @@ function App() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="font-label text-[11px] sm:text-xs uppercase tracking-[0.3em] text-zinc-400 mb-4 sm:mb-5"
             >
-              augrocky · 2026
+              augrocky · {currentYear}
             </motion.p>
 
             <motion.h1
@@ -453,7 +454,7 @@ function App() {
             <ArrowUp className="w-3.5 h-3.5" />
             Topo
           </button>
-          <span className="font-mono text-[11px]">&copy; 2026 augrocky</span>
+          <span className="font-mono text-[11px]">&copy; {currentYear} augrocky</span>
         </footer>
       </motion.main>
     </div>
